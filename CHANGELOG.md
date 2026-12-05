@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.5] - 2026-12-05
+
 ### Added
 
 - **FEAT-148** (feat): Classify tests as sanity, smoke and regression: an optional `Smoke:` README line makes a child node run its Done when and the smoke command, while the full suite runs at the tree's start and at the integration step, and `/todo-init` offers the line for a smoke command the project already has. Ref: docs/VERIFICATION.md. Validated: `bash tests/run.sh`. Docs: updated README.md, docs/COMMANDS.md, docs/DEVELOPMENT.md, docs/FILES.md, docs/VERIFICATION.md, tests/trials/README.md. Includes: FEAT-148.1, FEAT-148.2, FEAT-148.3.
@@ -19,6 +21,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **TASK-147** (task): Score test-first order from agent session logs, so red-first is verified from tool results and not self-reported. Ref: docs/VERIFICATION.md. Validated: `bash tests/trials/test-tdd-order.sh`. Docs: updated tests/trials/README.md.
 - **TASK-139** (task): Benchmark an initialised project and a multi-node requirement, so the setup cost is separated from the cost per task. Validated: `bash tests/trials/test-benchmark-harness.sh`. Docs: updated docs/evals/benchmark-initialised-project-2026-11-26/summary.md, docs/evals/benchmark/results/results.csv, docs/evals/cost-per-success-2026-11-23.md, docs/evals/token-cost-2026-11-14.md. Includes: TASK-139.1, TASK-139.2, TASK-139.3.
 - **TASK-146** (task): Set `privacyPolicyUrl` (the PRIVACY.md page) and `supportUrl` (the GitHub issues page) in the Claude manifest, so the directory listing shows a privacy policy and a support link; the submission form read both as "Not set", and those fields can be changed only by withdrawing and submitting again. Validated: `bash tests/run.sh`.
+
+### Fixed
+
+- **FIX-153** (fix): Move the icon PNGs out of `plugin/`, which the Claude directory refused in 0.6.4 with "Images or fonts that can't be checked" (`AUTO_REFUSED`): `plugin/` holds Markdown and JSON only, the logo is `branding/icon.png`, the Codex ZIP builder writes it as `assets/icon.png`, the Claude archive carries no icon (the listing icon is uploaded on the Listing tab), and `tests/run.sh` fails on any image or font file in `plugin/`. Ref: docs/distribution.md. Validated: `bash tests/run.sh`. Docs: updated docs/DEVELOPMENT.md, docs/distribution.md, docs/agent-compatibility.md. From: FEAT-048.
 
 ## [0.6.4] - 2026-11-25
 

@@ -70,7 +70,7 @@ Prepared from the repository; the portal's own fields may differ, so check them 
 
 - [ ] Sign in at claude.ai/directory/manage and accept the directory terms.
 - [ ] Plugin: `td-cl`, manifest `plugin/.claude-plugin/plugin.json`, license MIT, author Bassem Zohdy, homepage https://github.com/bassemZohdy/todo-skills.
-- [ ] Version: the newest release in CHANGELOG.md (0.6.4 today). `[Unreleased]` holds unreleased work, so run `/todo-release` first if the submission should include it, then keep both manifests on that version.
+- [ ] Version: the newest release in CHANGELOG.md (0.6.5 today). `[Unreleased]` holds unreleased work, so run `/todo-release` first if the submission should include it, then keep both manifests on that version.
 - [ ] `bash tests/run.sh` passes on the commit you submit.
 - [ ] Short description: "A lean, file-native backlog for coding agents: a task tree in TODO.md, a branch per task, tests plus regression before anything merges, and an append-only CHANGELOG.md."
 - [ ] Install check from a clean client: `/plugin marketplace add bassemZohdy/todo-skills`, then confirm the nine skills (todo, todo-add, todo-continue, todo-init, todo-plan, todo-release, todo-report, todo-status, todo-update) are listed.
@@ -91,7 +91,7 @@ hand-authored submission format:
 
 1. Release first (`/todo-release`), so both manifests carry the version you submit, then on that commit run
    `bash tests/run.sh` and `bash tests/build-codex-package.sh --claude todo-skills-claude.zip`. Keep the printed SHA-256.
-   The archive root is the plugin root: `.claude-plugin/plugin.json` (with its nonempty `description`) and `icon.png`,
+   The archive root is the plugin root: `.claude-plugin/plugin.json` (with its nonempty `description`),
    `README.md`, and all nine `skills/<name>/SKILL.md` with their `reference/` files and the report template. `tests/run.sh`
    checks that it holds nothing else: no hooks, commands, agents, `bin/`, MCP, app or settings files, `CLAUDE.md`, marketplace
    file or credential-like content, and that a rebuild gives the same bytes. The Codex manifest is left out on purpose (see
@@ -131,7 +131,7 @@ If a generated value is wrong or empty, correct it in the portal using the value
 
 `bash tests/build-codex-package.sh todo-skills-codex.zip` builds the native Codex package (FEAT-048), for manual
 distribution or for a conversion problem: `.codex-plugin/plugin.json` with the listing `interface`, `README.md`, the nine
-skills and `assets/icon.png`; no Claude manifest, scripts, hooks, MCP or app files. Text is stored with LF endings,
+skills and `assets/icon.png` (from `branding/icon.png`, outside `plugin/`, FIX-153); no Claude manifest, scripts, hooks, MCP or app files. Text is stored with LF endings,
 sorted, with a fixed date, so a commit gives the same bytes on every OS. `tests/run.sh` builds it twice and checks the
 entries, skills, icon and the absence of credentials. A throwaway Codex home installed all nine skills from the extracted
 ZIP (codex-cli 0.167.0). It does not need to be rebuilt just for the import path.
@@ -184,4 +184,8 @@ What was checked (TASK-050): `bash tests/build-codex-package.sh --claude` gives 
 
 ## Directory policy refusal of v0.3.0
 
-The directory refused v0.3.0 (f74f542) because the plugin folder held scripts and an HTML file, which only Verified organizations may ship. From 0.3.1 the plugin is the `plugin/` folder, Markdown and JSON plus the icon only (`tests/run.sh` checks the file types and that nothing starts with `#!`). Submit or point the portal at the `plugin` folder (the folder holding `.claude-plugin/plugin.json`). Scripts and tests stay in the repository root as developer tools.
+The directory refused v0.3.0 (f74f542) because the plugin folder held scripts and an HTML file, which only Verified organizations may ship. From 0.3.1 the plugin is the `plugin/` folder: Markdown and JSON plus the icon until 0.6.4, and Markdown and JSON only from 0.6.5 (`tests/run.sh` checks the file types, that nothing starts with `#!`, and that there is no image or font file). Submit or point the portal at the `plugin` folder (the folder holding `.claude-plugin/plugin.json`). Scripts and tests stay in the repository root as developer tools.
+
+## Directory policy refusal of 0.6.4
+
+The directory refused 0.6.4 (checked at `4f48744`): the scan passed, and the blocking finding was "Images or fonts that can't be checked" (`AUTO_REFUSED`), naming the two icon files in `plugin/` (`.claude-plugin/icon.png` and `assets/icon.png`, byte-identical and unchanged since 0.3.1; the same files had passed before, so the rule changed). The fix is FIX-153 in 0.6.5: `plugin/` holds no image or font file, the canonical PNG is `branding/icon.png`, the Claude listing icon is uploaded on the directory's Listing tab, and `tests/build-codex-package.sh` adds the Codex logo to the Codex ZIP from `branding/`. `tests/run.sh` fails on any image or font file in `plugin/`. Resubmit 0.6.5 and record the answer below.

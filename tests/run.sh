@@ -159,17 +159,18 @@ print('; '.join(e))
 PY
 )"
 if [ -z "$cxbad" ]; then ok "codex manifest carries listing metadata within the directory limits"; else bad "codex listing metadata: $cxbad"; fi
-# FEAT-048: logo and composerIcon are ./-relative paths to square PNGs inside plugin/ (48 to 4096 px, at most 5 MiB), and
-# the package has nothing the directory refuses: no hooks, no MCP server or app configuration.
-cxicon="$(python3 - "$root/plugin" <<'PY' 2>&1
+# FEAT-048: logo and composerIcon are ./assets/ paths to square PNGs (48 to 4096 px, at most 5 MiB). FIX-153: the files live
+# in branding/, outside plugin/, which holds no image; tests/build-codex-package.sh writes them into the Codex ZIP as assets/.
+# The package has nothing the directory refuses: no hooks, no MCP server or app configuration.
+cxicon="$(python3 - "$root/plugin" "$root/branding" <<'PY' 2>&1
 import json, os, struct, sys
-root = os.path.realpath(sys.argv[1]); e = []
+root, brand = os.path.realpath(sys.argv[1]), os.path.realpath(sys.argv[2]); e = []
 i = json.load(open(os.path.join(root, '.codex-plugin', 'plugin.json'), encoding='utf-8')).get('interface') or {}
 for k in ('logo', 'composerIcon'):
     p = i.get(k)
-    if not isinstance(p, str) or not p.startswith('./'): e.append(f'{k}: a ./-relative path is required'); continue
-    f = os.path.realpath(os.path.join(root, p))
-    if not f.startswith(root + os.sep) or not os.path.isfile(f): e.append(f'{k}: {p} is not a file inside plugin/'); continue
+    if not isinstance(p, str) or not p.startswith('./assets/'): e.append(f'{k}: a ./assets/ path is required'); continue
+    f = os.path.realpath(os.path.join(brand, p[len('./assets/'):]))
+    if not f.startswith(brand + os.sep) or not os.path.isfile(f): e.append(f'{k}: {p} is not a file in branding/'); continue
     head = open(f, 'rb').read(24)
     if head[:8] != b'\x89PNG\r\n\x1a\n' or head[12:16] != b'IHDR': e.append(f'{k}: {p} is not a PNG'); continue
     w, h = struct.unpack('>II', head[16:24])
@@ -180,15 +181,15 @@ for d, dirs, files in os.walk(root):
 print('; '.join(e))
 PY
 )"
-if [ -z "$cxicon" ]; then ok "codex logo and composer icon are square PNGs in the plugin; no hooks, MCP or app files"; else bad "codex listing assets: $cxicon"; fi
+if [ -z "$cxicon" ]; then ok "codex logo and composer icon are square PNGs in branding/; no hooks, MCP or app files in plugin/"; else bad "codex listing assets: $cxicon"; fi
 # FEAT-048: tests/build-codex-package.sh builds the directory ZIP from plugin/: the Codex manifest at its root, the nine
 # skills, the icon it references and the README, nothing else (no Claude manifest, scripts or credentials), byte-identical
 # on a rebuild. Built in a temporary folder that is removed again.
 zt="$(mktemp -d)"
 if bash "$root/tests/build-codex-package.sh" "$zt/a.zip" >/dev/null 2>"$zt/err" && bash "$root/tests/build-codex-package.sh" "$zt/b.zip" >/dev/null 2>&1; then
-  zbad="$(python3 - "$root/plugin" "$zt/a.zip" "$zt/b.zip" <<'PY' 2>&1
+  zbad="$(python3 - "$root/plugin" "$zt/a.zip" "$zt/b.zip" "$root/branding" <<'PY' 2>&1
 import json, os, re, sys, zipfile
-root, a, b = sys.argv[1:]; e = []
+root, a, b, brand = sys.argv[1:]; e = []
 z = zipfile.ZipFile(a); names = z.namelist()
 want = {'.codex-plugin/plugin.json', 'README.md', 'assets/icon.png'}
 for d, _, files in os.walk(os.path.join(root, 'skills')):
@@ -198,6 +199,7 @@ skills = {n.split('/')[1] for n in names if re.fullmatch(r'skills/[^/]+/SKILL\.m
 if len(skills) != 9: e.append(f'{len(skills)} skills, expected 9')
 m = json.loads(z.read('.codex-plugin/plugin.json'))
 if z.read('.codex-plugin/plugin.json') != open(os.path.join(root, '.codex-plugin', 'plugin.json'), 'rb').read().replace(b'\r\n', b'\n'): e.append('manifest differs from plugin/')
+if 'assets/icon.png' in names and z.read('assets/icon.png') != open(os.path.join(brand, 'icon.png'), 'rb').read(): e.append('assets/icon.png differs from branding/icon.png')
 for k in ('logo', 'composerIcon'):
     if m['interface'][k][2:] not in names: e.append(f'{k} not in the ZIP')
 for n in names:
@@ -211,7 +213,7 @@ PY
 else zbad="the build failed: $(head -3 "$zt/err")"; fi
 rm -rf "$zt"
 if [ -z "$zbad" ]; then ok "the Codex directory ZIP holds the manifest, nine skills, the icon and README only, reproducibly"; else bad "codex directory ZIP: $zbad"; fi
-# TASK-049: `--claude` builds the preferred import archive: the Claude manifest with a description, its icon, README and
+# TASK-049: `--claude` builds the preferred import archive: the Claude manifest with a description, README and
 # the nine skills, and nothing the import guide refuses (hooks, commands, agents, MCP, app or settings files, CLAUDE.md,
 # a Codex manifest), byte-identical on a rebuild.
 zt="$(mktemp -d)"
@@ -220,7 +222,7 @@ if bash "$root/tests/build-codex-package.sh" --claude "$zt/a.zip" >/dev/null 2>"
 import json, os, re, sys, zipfile
 root, a, b = sys.argv[1:]; e = []
 z = zipfile.ZipFile(a); names = z.namelist()
-want = {'.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'README.md'}
+want = {'.claude-plugin/plugin.json', 'README.md'}
 for d, _, files in os.walk(os.path.join(root, 'skills')):
     want |= {os.path.relpath(os.path.join(d, f), root).replace(os.sep, '/') for f in files}
 if set(names) != want or len(names) != len(want): e.append(f'entries differ: extra {sorted(set(names) - want)}, missing {sorted(want - set(names))}')
@@ -235,7 +237,7 @@ PY
 )"
 else cbad="the build failed: $(head -3 "$zt/err")"; fi
 rm -rf "$zt"
-if [ -z "$cbad" ]; then ok "the Claude import archive holds the Claude manifest, icon, README and nine skills only, reproducibly"; else bad "claude import archive: $cbad"; fi
+if [ -z "$cbad" ]; then ok "the Claude import archive holds the Claude manifest, README and nine skills only, reproducibly"; else bad "claude import archive: $cbad"; fi
 # TASK-049: the OpenAI guide documents the preferred Claude import, the automatic manifest conversion, the native ZIP
 # fallback, identity checks, scan findings and limitations, and where to record the submission.
 dmiss=""
@@ -248,10 +250,15 @@ if [ -z "$dmiss" ]; then ok "docs/distribution.md has the OpenAI Plugins Directo
 tpl="$root/tools/template.html"
 if grep -q '>__META__<' "$tpl" && grep -q '>__TODO__<' "$tpl" && grep -q '>__CHANGELOG__<' "$tpl" && grep -q '>__PLAN__<' "$tpl"; then ok "report template placeholders"; else bad "report template placeholders missing"; fi
 
-# Directory policy: the plugin folder ships only Markdown, text, JSON, YAML and PNG/JPEG/GIF/WebP/ICO files, none starting with #!, none with a NUL byte.
-badtype="$(cd "$root/plugin" && find . -type f ! -name '*.md' ! -name '*.json' ! -name '*.yml' ! -name '*.yaml' ! -name '*.txt' ! -name '*.png' ! -name '*.jpg' ! -name '*.jpeg' ! -name '*.gif' ! -name '*.webp' ! -name '*.ico' ! -name LICENSE | head -5)"
+# Directory policy: the plugin folder ships only Markdown, text, JSON and YAML files, none starting with #!, none with a NUL byte.
+badtype="$(cd "$root/plugin" && find . -type f ! -name '*.md' ! -name '*.json' ! -name '*.yml' ! -name '*.yaml' ! -name '*.txt' ! -name LICENSE | head -5)"
 badshebang="$(cd "$root/plugin" && find . -type f \( -name '*.md' -o -name '*.json' -o -name '*.yml' -o -name '*.yaml' -o -name '*.txt' \) -exec sh -c 'head -c2 "$1" | grep -q "^#!" && echo "$1"' _ {} \; | head -5)"
 if [ -z "$badtype" ] && [ -z "$badshebang" ]; then ok "plugin folder ships only allowed file types and no #! files"; else bad "plugin folder has disallowed files: $badtype $badshebang"; fi
+# FIX-153: the directory refused v0.6.4 with "Images or fonts that can't be checked" (AUTO_REFUSED), naming the icon files
+# in plugin/. So plugin/ holds no image or font file at all: the Claude listing icon is uploaded on the Listing tab, and the
+# Codex logo lives in branding/ and enters the Codex ZIP through tests/build-codex-package.sh.
+imgfont="$(cd "$root/plugin" && find . -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.webp' -o -iname '*.svg' -o -iname '*.ico' -o -iname '*.woff' -o -iname '*.woff2' -o -iname '*.ttf' -o -iname '*.otf' -o -iname '*.eot' \) | head -5)"
+if [ -z "$imgfont" ]; then ok "plugin/ holds no image or font file (FIX-153: the directory refuses 0.6.4 for images it cannot check)"; else bad "plugin/ holds image or font files, which the Claude directory refused in 0.6.4 (\"Images or fonts that can't be checked\", FIX-153); move them out: $imgfont"; fi
 if [ -f "$root/plugin/.claude-plugin/plugin.json" ] && grep -q '"source": "./plugin"' "$root/.claude-plugin/marketplace.json" && grep -q '"path": "./plugin"' "$root/.agents/plugins/marketplace.json"; then ok "marketplaces point at the plugin folder"; else bad "a marketplace does not point at ./plugin"; fi
 # Directory policy (FIX-133): no plugin file names an npx command that could fetch a package, which the directory scan
 # flags as a download-and-run command (RUNTIME_FETCH_EXEC). A bare npx and npx --no-install stay allowed.
@@ -283,8 +290,6 @@ if [ "$rc" -eq 1 ] && [ "${err#todo-report:}" != "$err" ]; then ok "report gener
 
 # This repository's vendored lint (.todo/, from /todo-init --ci) stays identical to the core lint.
 if [ ! -f "$root/.todo/todo-lint.sh" ] || cmp -s "$root/.todo/todo-lint.sh" "$lint"; then ok "vendored .todo/todo-lint.sh matches tools/todo-lint.sh"; else bad ".todo/todo-lint.sh differs from tools/todo-lint.sh: copy it again (cp tools/todo-lint.sh .todo/todo-lint.sh)"; fi
-# The Codex logo is a copy of the Claude icon.
-if cmp -s "$root/plugin/.claude-plugin/icon.png" "$root/plugin/assets/icon.png"; then ok "plugin/assets/icon.png equals plugin/.claude-plugin/icon.png"; else bad "the two icon.png copies differ: cp plugin/.claude-plugin/icon.png plugin/assets/icon.png"; fi
 # The generated check script starts with the shebang its template writes.
 if [ ! -f "$root/.todo/check.sh" ] || [ "$(head -n1 "$root/.todo/check.sh" | tr -d '\r')" = '#!/usr/bin/env bash' ]; then ok ".todo/check.sh starts with the bash shebang"; else bad ".todo/check.sh has no '#!/usr/bin/env bash' first line"; fi
 

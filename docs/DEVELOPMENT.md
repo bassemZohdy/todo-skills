@@ -5,11 +5,10 @@ How this repository is laid out, what its tests check, and how it is released. F
 ## Layout
 
 ```text
-plugin/                          The installable plugin: Markdown, JSON and the icon only
-  .claude-plugin/plugin.json     Claude Code manifest (version) and icon.png
-  .codex-plugin/plugin.json      Codex manifest (same version; "skills": "./skills/"; "interface": directory listing)
+plugin/                          The installable plugin: Markdown and JSON only, no image or font (FIX-153)
+  .claude-plugin/plugin.json     Claude Code manifest (version); the listing icon is uploaded on the directory's Listing tab
+  .codex-plugin/plugin.json      Codex manifest (same version; "skills": "./skills/"; "interface": directory listing; its logo is ./assets/icon.png)
   plugin.json                    Agent Plugins 1.0.0 manifest for GitHub Copilot (same version and identity fields; only keys the schema allows)
-  assets/icon.png                Codex listing logo and composer icon (a copy of .claude-plugin/icon.png)
   README.md                      The plugin's own short README
   skills/
     todo/SKILL.md                Core rules: layers, task format, IDs, git mode, invariants, guardrails
@@ -18,6 +17,7 @@ plugin/                          The installable plugin: Markdown, JSON and the 
     todo-report/SKILL.md         …and template.md, the status page inside a fenced block
 .claude-plugin/marketplace.json  Claude Code marketplace, source ./plugin
 .agents/plugins/marketplace.json Codex marketplace, path ./plugin
+branding/icon.png                The 1024 px logo, outside plugin/ (FIX-153): build-codex-package.sh writes it into the Codex ZIP as assets/icon.png
 tools/                           Optional scripts users copy into their projects, read-only except todo-replay.sh --run, todo-flow.sh and todo-limit.sh (docs/TOOLS.md)
   todo-lint.sh todo-verify.sh todo-rtm.sh todo-replay.sh todo-report.sh todo-stop-hook.sh todo-flow.sh todo-limit.sh template.html
 tests/
@@ -79,7 +79,7 @@ for t in tests/trials/test-*.sh; do bash "$t"; done        # harness checks (thr
 - that the README Status section is a table with a row for Claude Code and for Codex and an existing evidence link on every row (TASK-089);
 - that `.gitignore` lists the status page temp file, ZIP archives and `__pycache__` (TASK-084);
 - that `plugin/README.md` has the marketplace install lines and the two manifests agree on repository, homepage, license and keywords (TASK-083);
-- that the two `icon.png` copies are identical and `.todo/check.sh` starts with its shebang (TASK-080);
+- that `plugin/` holds no image or font file (FIX-153) and `.todo/check.sh` starts with its shebang (TASK-080);
 - that `.todo/todo-lint.sh` equals `tools/todo-lint.sh`, and that this repository's own `TODO.md` and `CHANGELOG.md` lint clean.
 
 When you change the lint, add a fixture: `ok-<case>.md`, `I<n>-<case>.md` or `W<n>-<case>.md`.

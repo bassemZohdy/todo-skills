@@ -13,6 +13,15 @@ fx="$root/tests/fixtures"
 changelog="$fx/changelog/CHANGELOG.md"
 pass=0
 fail=0
+# TASK-154: the two helpers run in the background from the start, and the fixture lint runs in parallel. Each writes to its own
+# file in this temporary folder; the checks read those files at their original place, in their original order.
+ptmp="$(mktemp -d)"
+trap 'kill "$fl_pid" "$tl_pid" 2>/dev/null; rm -rf "$ptmp"' EXIT
+bash "$root/tests/flow.sh" > "$ptmp/flow.out" 2>&1 & fl_pid=$!
+bash "$root/tests/limit.sh" > "$ptmp/limit.out" 2>&1 & tl_pid=$!
+mkdir -p "$ptmp/lint"
+printf '%s\0' "$fx"/*.md | LINT_BIN="$lint" LINT_CL="$changelog" LINT_DIR="$ptmp/lint" xargs -0 -n 1 -P 8 bash -c \
+  'n="$(basename "$1" .md)"; bash "$LINT_BIN" "$1" "$LINT_CL" > "$LINT_DIR/$n.out" 2>&1; echo $? > "$LINT_DIR/$n.rc"' _
 
 ok()  { pass=$((pass + 1)); printf 'PASS  %s\n' "$1"; }
 bad() { fail=$((fail + 1)); printf 'FAIL  %s\n' "$1"; }
@@ -24,8 +33,8 @@ skipgate() { [ "${1:-0}" -eq 0 ] || [ -z "${CI:-}" ]; }   # <skipped count>: fai
 for f in "$fx"/*.md; do
   name="$(basename "$f" .md)"
   expect="${name%%-*}"
-  out="$(bash "$lint" "$f" "$changelog" 2>&1)"
-  rc=$?
+  out="$(cat "$ptmp/lint/$name.out")"
+  rc="$(cat "$ptmp/lint/$name.rc" 2>/dev/null || echo 1)"
   if [ "$expect" = "W1" ] || [ "$expect" = "W2" ] || [ "$expect" = "W3" ] || [ "$expect" = "W4" ] || [ "$expect" = "W5" ] || [ "$expect" = "W6" ] || [ "$expect" = "W7" ] || [ "$expect" = "W8" ] || [ "$expect" = "W9" ]; then
     if [ "$rc" -eq 0 ] && printf '%s\n' "$out" | grep -q "WARN $expect:"; then ok "$name"; else bad "$name: expected WARN $expect with rc=0, got rc=$rc: $out"; fi
   elif [ "$expect" = "ok" ]; then
@@ -1308,7 +1317,7 @@ else bad "the initialised-project summary check (TASK-139.3): fresh '$set_fresh'
 ta="$root/tests/trials/assert.sh"
 if grep -qF '(cd tests && )?python3 -m unittest (tests\.)?test_calc' "$ta" && grep -qF 'def test_[a-z0-9_]*power' "$ta" && grep -qF 'clean|uncommitted|working.tree' "$ta"; then ok "assert.sh accepts a Done when run from tests/, a test named with its ID and a report that says working tree (TASK-124)"; else bad "assert.sh still rejects one of the three forms Codex used (TASK-124)"; fi
 # The optional lifecycle helper (FEAT-129): tests/flow.sh runs tools/todo-flow.sh in scratch repositories, and its PASS and FAIL lines count here.
-fl_out="$(bash "$root/tests/flow.sh" 2>&1)"
+wait "$fl_pid"; fl_out="$(cat "$ptmp/flow.out")"
 printf '%s\n' "$fl_out" | grep -E '^(PASS|FAIL)  '
 pass=$((pass + $(printf '%s\n' "$fl_out" | grep -c '^PASS  '))); fail=$((fail + $(printf '%s\n' "$fl_out" | grep -c '^FAIL  ')))
 printf '%s\n' "$fl_out" | grep -q '^PASS  ' || bad "tests/flow.sh ran no check: $(printf '%s' "$fl_out" | tail -3 | tr '\n' ' ')"
@@ -1483,7 +1492,7 @@ has131 todo-plan/SKILL.md "(named by the root's \`Ref:\`, else \`PROJECT.md\`)"
 if [ -z "$r131" ]; then ok "review rounds 10 and 11: seven sentences that two or more agent reports named say what is meant (TASK-132)"; else bad "review round 10 (TASK-132):$r131"; fi
 # The optional time-limit helper (FEAT-134.3.1): tests/limit.sh runs tools/todo-limit.sh on commands that end in time and on
 # commands that do not, and its PASS and FAIL lines count here.
-tl_out="$(bash "$root/tests/limit.sh" 2>&1)"
+wait "$tl_pid"; tl_out="$(cat "$ptmp/limit.out")"
 printf '%s\n' "$tl_out" | grep -E '^(PASS|FAIL)  '
 pass=$((pass + $(printf '%s\n' "$tl_out" | grep -c '^PASS  '))); fail=$((fail + $(printf '%s\n' "$tl_out" | grep -c '^FAIL  ')))
 printf '%s\n' "$tl_out" | grep -q '^PASS  ' || bad "tests/limit.sh ran no check: $(printf '%s' "$tl_out" | tail -3 | tr '\n' ' ')"

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **TASK-154** (task): Run the test suite faster on Windows: `tests/run.sh` starts `tests/flow.sh` and `tests/limit.sh` in the background at its start, each writing to its own temporary file, and lints the fixtures eight at a time, then reads every result where its check stands, so the checks and their order are unchanged. Windows wall time went from 10m30s to 7m59s with the same 439 checks passing, 0 failed and 0 skipped. Validated: `bash tests/run.sh`, `bash tests/shellcheck.sh tests/run.sh`.
+
 ## [0.6.5] - 2026-12-05
 
 ### Added

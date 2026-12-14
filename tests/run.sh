@@ -1391,7 +1391,7 @@ has131 todo-init/SKILL.md 'the new `TODO.md` is then created as above'
 has131 todo/reference/git-flow-edge.md 'the node may not start red by `/todo-continue` step 3'
 not131 todo/reference/git-flow.md 'The base branch is defined in the core'; not131 todo/reference/verification.md 'An attempt and the 3-attempt limit'
 for a in checkout setup-node setup-python setup-java setup-go; do
-  v131="$(grep -o "actions/$a@v[0-9]*" "$root/plugin/skills/todo/reference/ci.md" | sort -u | tr '\n' ' ')"
+  v131="$(grep -o "actions/$a\` v[0-9]*" "$root/plugin/skills/todo/reference/ci.md" | sed 's/` /@/' | sort -u | tr '\n' ' ')"
   [ "$v131" = "$(grep -o "actions/$a@v[0-9]*" "$root/docs/TOOLS.md" | sort -u | tr '\n' ' ')" ] && [ -n "$v131" ] || r131="$r131 [ci.md and docs/TOOLS.md name different versions of actions/$a: $v131]"
   # An action this repository's own workflows use is not older in ci.md than the major they pin (the "# vN" comment).
   w131="$(grep -ho "actions/$a@[0-9a-f]* # v[0-9]*" "$root"/.github/workflows/*.yml | sed 's/.*# v//' | sort -n | tail -1)"

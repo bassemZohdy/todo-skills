@@ -8,7 +8,7 @@ One entrypoint, `.todo/check.sh`, runs the backlog lint and the project's tests.
 
 Create the `.todo/` folder if it is missing and write each file with the native file tools (or by copying). A later `--ci` compares each existing file with what it would write now and, when it differs, shows the difference and replaces it only on a yes.
 
-1. `.todo/todo-lint.sh`: not written by the skill (the plugin ships no scripts). If it is missing, tell the user to save `tools/todo-lint.sh` from the todo-skills repository (bassemZohdy/todo-skills on GitHub) there, so CI does not need the skills installed, and skip the lint line below until it exists. The skill never fetches it.
+1. `.todo/todo-lint.sh`: not written by the skill (the plugin ships no scripts). If it is missing, tell the user to save `tools/todo-lint.sh` from the todo-skills repository (bassemZohdy/todo-skills on GitHub) there, so CI does not need the skills, and skip the lint line below until it exists. The skill never fetches it.
 2. `.todo/check.sh` (marked executable), with the detected test command (`/todo-init` step 4). Check that command against "Command safety" in `reference/verification.md` (read it now); if it fails, write only the lint line (when `.todo/todo-lint.sh` exists), show the test line for the user to add, and say why. Otherwise run it once after writing and report the result:
 
    It is a bash script with these lines, in order:
@@ -33,14 +33,14 @@ Create the `.todo/` folder if it is missing and write each file with the native 
    | Other CI (`Jenkinsfile`, `azure-pipelines.yml`, `.circleci/`, …) | Print the one step to add: `bash .todo/check.sh` |
    | No CI file, and no `origin` on `github.com` (no remote, or another host) | The local fallback below |
 
-   GitHub workflow (`on: push` with `branches: [<base>]` and `pull_request`; `permissions: contents: read`): `actions/checkout@v7`, then the setup step for the runtime, the install step if the README or the existing CI installs dependencies before testing (the Node package tool's clean, lockfile-only step, the Python editable or requirements-file step, or the README's own command; none for a project with no dependencies), then `bash .todo/check.sh`.
+   GitHub workflow (`on: push` with `branches: [<base>]` and `pull_request`; `permissions: contents: read`): `actions/checkout` v7, then the setup step for the runtime, a dependency step when the README or the existing CI has one before testing (the same step; none for a project with no dependencies), then `bash .todo/check.sh`.
 
    | Runtime marker | Setup step |
    |---|---|
-   | `package.json` | `actions/setup-node@v7` with `node-version: lts/*` |
-   | `pyproject.toml`, `requirements.txt`, `setup.cfg`, `pytest.ini`, or a test command that starts with Python, `pytest` or a Python runner | `actions/setup-python@v7` with `python-version: "3.x"` |
-   | `pom.xml`, `build.gradle(.kts)` | `actions/setup-java@v6` with `distribution: temurin`, `java-version: "21"` |
-   | `go.mod` | `actions/setup-go@v7` with `go-version: stable` |
+   | a Node manifest | `actions/setup-node` v7 with `node-version: lts/*` |
+   | `pyproject.toml`, `requirements.txt`, `setup.cfg`, `pytest.ini`, or a test command that starts with Python, `pytest` or a Python runner | `actions/setup-python` v7 with `python-version: "3.x"` |
+   | `pom.xml`, `build.gradle(.kts)` | `actions/setup-java` v6 with `distribution: temurin`, `java-version: "21"` |
+   | `go.mod` | `actions/setup-go` v7 with `go-version: stable` |
    | a Rust crate manifest, `Makefile` only, plain bash | none (the runner has them) |
 
    The action versions are the majors current on 2026-11-15. When the repository's other workflows already use one of these actions, write the version they use.
@@ -54,4 +54,4 @@ Whatever the CI, `/todo-continue` runs `bash .todo/check.sh` as the last gate be
 
 ## Report
 
-Part of the single `/todo-init` report: the files written, the `check.sh` result, the CI chosen (or "local fallback"), and the exact next step for the user: commit `.todo/` and the CI file yourself (they are project files, not backlog files, so no claim commit carries them; commit them on the base or through a pull request, as you do for any CI change). New files are untracked and do not block `/todo-continue`; an edited `.gitlab-ci.yml` does until you commit it. The skill does not commit them; the first CI run starts when you push, which the skills never do. A red first run usually means a missing install step; say which line to edit.
+Part of the single `/todo-init` report: the files written, the `check.sh` result, the CI chosen (or "local fallback"), and the exact next step for the user: commit `.todo/` and the CI file yourself (they are project files, not backlog files, so no claim commit carries them; commit them on the base or through a pull request, as you do for any CI change). New files are untracked and do not block `/todo-continue`; an edited `.gitlab-ci.yml` does until you commit it. The skill does not commit them; the first CI run starts when you push, which the skills never do. A red first run usually means a missing dependency step; say which line to edit.

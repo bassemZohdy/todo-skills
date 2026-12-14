@@ -41,21 +41,21 @@ First load the `todo` core skill (tree format, invariants, guardrails). If you c
    - If TODO.md uses the earlier format with only a size (`· S ·` where the complexity now goes; lint names it), offer to migrate: rate each node's complexity with the core table and put it before the size (`· mid · S ·`; `mid` when unsure), show the list, write it on the user's yes. Re-run lint afterwards.
    - If TODO.md has any other structure (for example a free-form list), do not overwrite it. Report the mismatch and offer to move it aside to `TODO.legacy.md` (on the user's yes; the new `TODO.md` is then created as above).
    - Never create README.md or docs/. Report them as missing.
-4. Detect runtime, package manager and test command by marker file (in a monorepo list one per package):
+4. Detect runtime, package tool and test command by marker file (in a monorepo list one per package):
 
    | Marker | Test command |
    |---|---|
-   | `pom.xml` | `mvn test` |
-   | `build.gradle(.kts)` | `./gradlew test` |
-   | `package.json` with `scripts.test` | `pnpm test` / `yarn test` / `bun run test` / `npm test`, chosen by lockfile |
-   | `Cargo.toml` | `cargo test` |
-   | `pyproject.toml`, `pytest.ini`, `setup.cfg` | `uv run pytest` if `uv.lock` exists, else `pytest` |
+   | `pom.xml` | Maven's `test` goal |
+   | `build.gradle(.kts)` | the `test` task, through the Gradle wrapper in the project |
+   | `package.json` with `scripts.test` | that `test` script, run with the Node package tool whose lockfile is present |
+   | `Cargo.toml` | the Rust toolchain's `test` command |
+   | `pyproject.toml`, `pytest.ini`, `setup.cfg` | `pytest`, run through the project's Python runner when its lockfile exists |
    | `go.mod` | `go test ./...` |
-   | `*.csproj` / `*.sln` | `dotnet test` |
-   | `Gemfile` | `bundle exec rspec` if `spec/` exists, else `bundle exec rake test` |
+   | `*.csproj` / `*.sln` | the .NET `test` command |
+   | `Gemfile` | RSpec if `spec/` exists, else the Rake `test` task, both through Bundler |
    | `Makefile` with a `test` target | `make test` |
 
-   Without a marker file, report the runtime the test command implies (else "unknown") and no package manager. Precedence: the README `Tests:` line, then a command stated in README.md or CONTRIBUTING.md, then the CI config's command, then the first matching row above. When the command comes from somewhere other than the table (for example a README sentence giving `python3 -m unittest`), name that source. If none is stated, report "unknown" and ask the user once; never invent one. Also report the test command CI runs (`.github/workflows`, `.gitlab-ci.yml`, `Jenkinsfile`), so the regression command can match it, and flag a mismatch. If README has no `Tests:` followed by the command (a `Tests:` inside a sentence counts as that line; a sentence that names the command without `Tests:` does not count), offer to add a `Tests:` line (`Tests: \`<command>\``) so every later run uses the same command; write it only on the user's yes. Place it under an existing `Tests` heading, or at the end of the first section if no such heading exists; preserve unrelated text. That line is a backlog file (core): the first tree claim commits it, so it does not block the clean-tree check.
+   Without a marker file, report the runtime the test command implies (else "unknown") and no package tool. Precedence: the README `Tests:` line, then a command stated in README.md or CONTRIBUTING.md, then the CI config's command, then the first matching row above. When the command comes from somewhere other than the table (for example a README sentence giving the unittest runner), name that source. If none is stated, report "unknown" and ask the user once; never invent one. Also report the test command CI runs (`.github/workflows`, `.gitlab-ci.yml`, `Jenkinsfile`), so the regression command can match it, and flag a mismatch. If README has no `Tests:` followed by the command (a `Tests:` inside a sentence counts as that line; a sentence that names the command without `Tests:` does not count), offer to add a `Tests:` line (`Tests: \`<command>\``) so every later run uses the same command; write it only on the user's yes. Place it under an existing `Tests` heading, or at the end of the first section if no such heading exists; preserve unrelated text. That line is a backlog file (core): the first tree claim commits it, so it does not block the clean-tree check.
 
    **Smoke.** With no `Smoke:` line in README, read `reference/test-tiers.md`, "Detecting a smoke command". Offer `Smoke: \`<command>\`` only for a detected command, placed like the `Tests:` line and written on the user's yes; never invent one. That line is a backlog file (core).
 

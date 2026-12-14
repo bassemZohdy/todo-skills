@@ -26,7 +26,7 @@ has "$init" 'Apart from the optional `Tests:` and `Smoke:` lines' "the do-not-pe
 has "$ref" '^## Detecting a smoke command' "test-tiers.md has the detection section"
 has "$ref" 'pytest -m smoke' "detects a pytest marker (pytest -m smoke)"
 has "$ref" 'grep -rl mark\.smoke' "a pytest marker counts only when a test uses it"
-has "$ref" 'mvn test -Psmoke' "detects a Maven profile (mvn test -Psmoke)"
+has "$ref" 'the `test` goal with `-Psmoke`' "detects a Maven profile (the test goal with -Psmoke)"
 has "$ref" 'package\.json.*run <name>' "detects an npm-style script named smoke or test:smoke"
 has "$ref" 'make smoke' "detects a make target named smoke"
 has "$ref" 'first match wins' "the first match wins"

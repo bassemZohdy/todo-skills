@@ -1469,7 +1469,7 @@ if [ -z "$r131" ]; then ok "review round 7: ten sentences that fresh agents call
 # older ones came up a second time or were new: W3 named without saying what it is, the "it" that must be clean before a root
 # merges, the test-name rule that put the exception last, and "a revise creates no plan doc" stated apart from its exception.
 r131=""
-has131 todo-continue/SKILL.md '(lint warning W3; `python -m unittest`'; not131 todo-continue/SKILL.md "the lint's W3 warning"
+has131 todo-continue/SKILL.md '(lint warning W3; unittest, the Node test runner'; not131 todo-continue/SKILL.md "the lint's W3 warning"
 has131 todo-continue/SKILL.md 'carry the ID: in a docstring or comment when `Done when` already names the test (a test id, class or file), otherwise in the test name.'
 has131 todo/reference/git-flow.md 'from the main checkout, which must be clean, backlog files included'
 has131 todo-plan/SKILL.md 'could be reused); otherwise a revise creates no plan doc.'; not131 todo-plan/SKILL.md 'step 4 covers a drop'

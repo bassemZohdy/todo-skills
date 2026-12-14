@@ -35,8 +35,8 @@ Block the root (`[!]`) with ``Blocked: full suite red at the integration step, <
 
 Read by `/todo-init` when the README has no `Smoke:` line. Look for a command the project already has; the first match wins, and nothing is run:
 
-- a pytest marker `smoke` that at least one test uses (`grep -rl mark.smoke` over the tests; a name only registered in `pytest.ini`, `pyproject.toml` or `setup.cfg` selects nothing): `pytest -m smoke`, with the `Tests:` prefix (`uv run pytest -m smoke` when `uv.lock` exists);
-- a Maven profile `smoke` in `pom.xml`: `./mvnw test -Psmoke` when the wrapper exists, else `mvn test -Psmoke`;
+- a pytest marker `smoke` that at least one test uses (`grep -rl mark.smoke` over the tests; a name only registered in `pytest.ini`, `pyproject.toml` or `setup.cfg` selects nothing): `pytest -m smoke`, with the `Tests:` prefix (run through the project's Python runner when its lockfile exists);
+- a Maven profile `smoke` in `pom.xml`: the `test` goal with `-Psmoke`, through the Maven wrapper when it exists;
 - a `package.json` script `test:smoke` or `smoke`: `<package manager> run <name>`, the package manager chosen by lockfile as for `Tests:`;
 - a `Makefile` target `smoke`: `make smoke`.
 

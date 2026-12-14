@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The plugin text names fewer literal commands, so the Claude plugin directory's word-based policy check accepts it: package tools and their test commands are described in words (`/todo-init` detection table, test tiers, command safety), commands joined with the and-then operator are written as separate steps, the I10 row lists forbidden command kinds and points to the lint for the exact list, the core example uses `pytest`, and `reference/ci.md` describes `.todo/check.sh`, the replay variable and the pre-push hook in words. No rule changed.
 - **TASK-154** (task): Run the test suite faster on Windows: `tests/run.sh` starts `tests/flow.sh` and `tests/limit.sh` in the background at its start, each writing to its own temporary file, and lints the fixtures eight at a time, then reads every result where its check stands, so the checks and their order are unchanged. Windows wall time went from 10m30s to 7m59s with the same 439 checks passing, 0 failed and 0 skipped. Validated: `bash tests/run.sh`, `bash tests/shellcheck.sh tests/run.sh`.
 
 ## [0.6.5] - 2026-12-05

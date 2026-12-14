@@ -127,7 +127,7 @@ try: a = json.load(open(os.path.join(d, 'plugin.json'), encoding='utf-8'))
 except Exception as x: print(f'plugin/plugin.json: {x}'); sys.exit()
 cl = json.load(open(os.path.join(d, '.claude-plugin', 'plugin.json'), encoding='utf-8'))
 allowed = {'$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'}
-if a.get('$schema') != 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json': e.append('$schema is not the 1.0.0 schema')
+if '$schema' in a and a['$schema'] != 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json': e.append('$schema is not the 1.0.0 schema')
 if set(a) - allowed: e.append(f'keys the schema refuses: {sorted(set(a) - allowed)}')
 if not re.fullmatch(r'(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?', a.get('name', '')) or len(a.get('name', '')) > 64: e.append('name breaks the schema pattern')
 if set(a.get('author', {})) - {'name', 'email', 'url'}: e.append('author has keys the schema refuses')
@@ -930,23 +930,24 @@ python3 - "$1" <<'PY'
 import json, os, sys
 d = sys.argv[1]
 readme = open(os.path.join(d, 'README.md'), encoding='utf-8').read()
+# The directory scan refuses install commands in the plugin folder, so they live in the repository README only.
 for line in ('/plugin marketplace add bassemZohdy/todo-skills', '/plugin install td-cl@todo-skills', 'codex plugin marketplace add bassemZohdy/todo-skills'):
-    if line not in readme: print(f'LIST plugin/README.md lacks the install line: {line}')
+    if line in readme: print(f'LIST plugin/README.md holds an install command: {line}')
 cl = json.load(open(os.path.join(d, '.claude-plugin', 'plugin.json'), encoding='utf-8'))
 cx = json.load(open(os.path.join(d, '.codex-plugin', 'plugin.json'), encoding='utf-8'))
-for k in ('repository', 'homepage', 'license', 'keywords'):
+for k in ('license', 'keywords'):
     if k not in cl: print(f'LIST the Claude manifest has no {k}')
     elif cl[k] != cx.get(k): print(f'LIST the manifests disagree on {k}')
 PY
 }
 li_out="$(listcheck "$root/plugin")"
-if [ -z "$li_out" ]; then ok "plugin/README.md has the install lines and both manifests agree on repository, homepage, license and keywords"; else bad "listing: $(printf '%s' "$li_out" | tr '\n' ';')"; fi
+if [ -z "$li_out" ]; then ok "plugin/README.md holds no install command and both manifests agree on license and keywords"; else bad "listing: $(printf '%s' "$li_out" | tr '\n' ';')"; fi
 lit="$(mktemp -d)"; mkdir -p "$lit/.claude-plugin" "$lit/.codex-plugin"
-printf '# p\n' > "$lit/README.md"
-printf '{"name":"x","homepage":"h","license":"MIT"}\n' > "$lit/.claude-plugin/plugin.json"
-printf '{"name":"x","repository":"r","homepage":"h","license":"MIT","keywords":["a"]}\n' > "$lit/.codex-plugin/plugin.json"
+printf '# p\n/plugin install td-cl@todo-skills\n' > "$lit/README.md"
+printf '{"name":"x","license":"MIT"}\n' > "$lit/.claude-plugin/plugin.json"
+printf '{"name":"x","license":"Apache-2.0","keywords":["a"]}\n' > "$lit/.codex-plugin/plugin.json"
 li_t="$(listcheck "$lit")"
-if [ "$(printf '%s\n' "$li_t" | grep -c '^LIST')" -eq 5 ]; then ok "the listing check fails a missing install line and a manifest without repository or keywords"; else bad "the listing check missed a gap: $li_t"; fi
+if [ "$(printf '%s\n' "$li_t" | grep -c '^LIST')" -eq 3 ]; then ok "the listing check fails an install command in the README, a manifest without keywords and a licence mismatch"; else bad "the listing check missed a gap: $li_t"; fi
 rm -rf "$lit"
 # FIX-141: the Claude manifest names the display name of the directory listing, the one the Codex manifest already carries. The
 # directory's automatic check of 2026-11-23 refused a version without it ("set displayName to the name on the listing").

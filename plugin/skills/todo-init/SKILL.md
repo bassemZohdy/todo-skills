@@ -48,7 +48,7 @@ First load the `todo` core skill (tree format, invariants, guardrails). If you c
    | `pom.xml` | Maven's `test` goal |
    | `build.gradle(.kts)` | the `test` task, through the Gradle wrapper in the project |
    | a Node manifest with a `test` script | that script, run with the Node tool whose lock file is present |
-   | a Rust crate manifest | the Rust toolchain's `test` command |
+   | another ecosystem's build manifest | that ecosystem's standard test command |
    | `pyproject.toml`, `pytest.ini`, `setup.cfg` | `pytest`, run through the project's Python runner when its lock file exists |
    | `go.mod` | `go test ./...` |
    | `*.csproj` / `*.sln` | the .NET `test` command |

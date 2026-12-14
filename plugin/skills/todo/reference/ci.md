@@ -39,9 +39,9 @@ Create the `.todo/` folder if it is missing and write each file with the native 
    |---|---|
    | `package.json` | `actions/setup-node` v7 with `node-version: lts/*` |
    | `pyproject.toml`, `requirements.txt`, `setup.cfg`, `pytest.ini`, or a test command that starts with Python, `pytest` or a Python runner | `actions/setup-python` v7 with `python-version: "3.x"` |
-   | `pom.xml`, `build.gradle(.kts)` | `actions/setup-java` v6 with `distribution: temurin`, `java-version: "21"` |
+   | `pom.xml` or another JVM build script | `actions/setup-java` v6 with `distribution: temurin`, `java-version: "21"` |
    | `go.mod` | `actions/setup-go` v7 with `go-version: stable` |
-   | `Makefile` only, plain bash, or a toolchain the runner already has | none (the runner has them) |
+   | `Makefile` only, plain bash, or tools the runner already has | none (the runner has them) |
 
    The action versions are the majors current on 2026-11-15. When the repository's other workflows already use one of these actions, write the version they use.
 

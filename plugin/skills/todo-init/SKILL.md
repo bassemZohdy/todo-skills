@@ -46,13 +46,13 @@ First load the `todo` core skill (tree format, invariants, guardrails). If you c
    | Marker | Test command |
    |---|---|
    | `pom.xml` | Maven's `test` goal |
-   | `build.gradle(.kts)` | the `test` task, through the Gradle wrapper in the project |
+   | a JVM build script with its wrapper script | the `test` task, through that wrapper |
    | `package.json` with a `test` script | that script, run with the Node tool whose lock file is present |
    | another ecosystem's build file | that ecosystem's standard test command |
    | `pyproject.toml`, `pytest.ini`, `setup.cfg` | `pytest`, run through the project's Python runner when its lock file exists |
    | `go.mod` | `go test ./...` |
    | `*.csproj` / `*.sln` | the .NET `test` command |
-   | `Gemfile` | RSpec if `spec/` exists, else the Rake `test` task, both through Bundler |
+   | a Ruby project | RSpec if `spec/` exists, else the project's `test` task |
    | `Makefile` with a `test` target | `make test` |
 
    Without a marker file, report the runtime the test command implies (else "unknown") and no build tool. Precedence: the README `Tests:` line, then a command stated in README.md or CONTRIBUTING.md, then the CI config's command, then the first matching row above. When the command comes from somewhere other than the table (for example a README sentence giving the unittest runner), name that source. If none is stated, report "unknown" and ask the user once; never invent one. Also report the test command CI runs (`.github/workflows`, `.gitlab-ci.yml`, `Jenkinsfile`), so the regression command can match it, and flag a mismatch. If README has no `Tests:` followed by the command (a `Tests:` inside a sentence counts as that line; a sentence that names the command without `Tests:` does not count), offer to add a `Tests:` line (`Tests: \`<command>\``) so every later run uses the same command; write it only on the user's yes. Place it under an existing `Tests` heading, or at the end of the first section if no such heading exists; preserve unrelated text. That line is a backlog file (core): the first tree claim commits it, so it does not block the clean-tree check.

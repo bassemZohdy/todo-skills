@@ -751,6 +751,10 @@ if [ "$lb_rc" -eq 0 ] && [ -z "$lb_bad" ]; then ok "every command's always-loade
 lbt="$(mktemp -d)"
 printf '## Load budget\n\n| Command | Files | Bytes | Words |\n|---|---|---|---|\n| `/todo` | `todo/SKILL.md` | 10 | 10 |\n' > "$lbt/doc.md"
 if loadcheck "$lbt/doc.md" | grep -q '^OVER /todo:'; then ok "the load budget check fails a command over its budget"; else bad "the load budget check accepted a command over its budget"; fi
+
+# The Claude plugin directory edition is generated from plugin/ (directory/claude/config.json and rewords.json); the committed copy must be current.
+if python3 "$root/tests/build-claude-directory.py" --check >/dev/null 2>&1; then ok "directory/claude/td-cl matches a fresh build from plugin/"; else bad "directory/claude/td-cl is stale: run python3 tests/build-claude-directory.py"; fi
+if [ "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$root/directory/claude/td-cl/.claude-plugin/plugin.json")" = "$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$root/plugin/.claude-plugin/plugin.json")" ] && [ -f "$root/directory/claude/td-cl/.claude-plugin/icon.png" ]; then ok "the directory edition carries the plugin version and the listing icon"; else bad "the directory edition lacks the plugin version or the listing icon"; fi
 rm -rf "$lbt"
 # Safety docs and layout (TASK-071): every script in tools/ is named in SECURITY.md and in the DEVELOPMENT.md layout, and
 # every file in plugin/skills/todo/reference/ is named in that layout, so a new script or reference cannot go unlisted.
@@ -1391,7 +1395,7 @@ has131 todo-init/SKILL.md 'the new `TODO.md` is then created as above'
 has131 todo/reference/git-flow-edge.md 'the node may not start red by `/todo-continue` step 3'
 not131 todo/reference/git-flow.md 'The base branch is defined in the core'; not131 todo/reference/verification.md 'An attempt and the 3-attempt limit'
 for a in checkout setup-node setup-python setup-java setup-go; do
-  v131="$(grep -o "actions/$a\` v[0-9]*" "$root/plugin/skills/todo/reference/ci.md" | sed 's/` /@/' | sort -u | tr '\n' ' ')"
+  v131="$(grep -o "actions/$a@v[0-9]*" "$root/plugin/skills/todo/reference/ci.md" | sort -u | tr '\n' ' ')"
   [ "$v131" = "$(grep -o "actions/$a@v[0-9]*" "$root/docs/TOOLS.md" | sort -u | tr '\n' ' ')" ] && [ -n "$v131" ] || r131="$r131 [ci.md and docs/TOOLS.md name different versions of actions/$a: $v131]"
   # An action this repository's own workflows use is not older in ci.md than the major they pin (the "# vN" comment).
   w131="$(grep -ho "actions/$a@[0-9a-f]* # v[0-9]*" "$root"/.github/workflows/*.yml | sed 's/.*# v//' | sort -n | tail -1)"
@@ -1469,7 +1473,7 @@ if [ -z "$r131" ]; then ok "review round 7: ten sentences that fresh agents call
 # older ones came up a second time or were new: W3 named without saying what it is, the "it" that must be clean before a root
 # merges, the test-name rule that put the exception last, and "a revise creates no plan doc" stated apart from its exception.
 r131=""
-has131 todo-continue/SKILL.md '(lint warning W3; unittest, the Node test runner'; not131 todo-continue/SKILL.md "the lint's W3 warning"
+has131 todo-continue/SKILL.md '(lint warning W3; `python -m unittest`'; not131 todo-continue/SKILL.md "the lint's W3 warning"
 has131 todo-continue/SKILL.md 'carry the ID: in a docstring or comment when `Done when` already names the test (a test id, class or file), otherwise in the test name.'
 has131 todo/reference/git-flow.md 'from the main checkout, which must be clean, backlog files included'
 has131 todo-plan/SKILL.md 'could be reused); otherwise a revise creates no plan doc.'; not131 todo-plan/SKILL.md 'step 4 covers a drop'

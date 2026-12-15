@@ -15,6 +15,10 @@ plugin/                          The installable plugin: Markdown and JSON only,
     todo/reference/              Loaded on demand: git-flow.md, verification.md, lanes.md, rtm.md, ci.md, review.md, clarify.md, git-flow-edge.md, deliverables.md, doc-drift.md, failures.md, done-when.md, plan-step.md, routing.md, test-tiers.md
     todo-init/ todo-plan/ todo-add/ todo-continue/ todo-update/ todo-status/ todo-release/
     todo-report/SKILL.md         …and template.md, the status page inside a fenced block
+directory/claude/                The Claude plugin directory edition (the listing at claude.ai): generated, never edited by hand
+  config.json                    What the edition is built from: the bundle, the listing links, the icon, the files left out
+  rewords.json                   Per file, the exact text of plugin/ and its wording for the directory's word-based text check
+  td-cl/                         The generated plugin folder the directory reads: plugin/ reworded, the Claude manifest with listing links, the icon
 .claude-plugin/marketplace.json  Claude Code marketplace, source ./plugin
 .agents/plugins/marketplace.json Codex marketplace, path ./plugin
 branding/icon.png                The 1024 px logo, outside plugin/ (FIX-153): build-codex-package.sh writes it into the Codex ZIP as assets/icon.png
@@ -22,6 +26,7 @@ tools/                           Optional scripts users copy into their projects
   todo-lint.sh todo-verify.sh todo-rtm.sh todo-replay.sh todo-report.sh todo-stop-hook.sh todo-flow.sh todo-limit.sh template.html
 tests/
   run.sh                         Fixture, script and repository checks
+  build-claude-directory.py      Writes directory/claude/td-cl from plugin/ (--check fails when the committed copy is stale; run.sh runs it)
   flow.sh                        Scratch-repository checks of tools/todo-flow.sh, run by run.sh
   limit.sh                       Checks of tools/todo-limit.sh on commands that end in time and commands that do not, run by run.sh
   shellcheck.sh                  Static analysis of every shell script (shellcheck; .shellcheckrc lists the checks disabled on purpose)
@@ -92,13 +97,11 @@ Every command loads the core skill, its own `SKILL.md`, and the reference files 
 
 The budgets are the 2026-11-08 measurement plus about 5%, rounded up; the `/todo-continue` rows were lowered on 2026-11-11 to the measurement after TASK-090 plus about 5%. On 2026-11-13 TASK-110 moved the rare branches of `/todo-continue` (a failed verification run, the `--plan` stop, breaking a node down, model routing, an existing root branch) and the rules for writing a `Done when` into reference files, and every row was set to the new measurement plus about 5%; the `/todo-continue` row is 10% under its earlier 52900 bytes and 8600 words, which `tests/run.sh` pins (about 2% above the measurement). Raise one only with a measured reason in the commit, and prefer moving a rare branch into a `reference/` file.
 
-On 2026-12-15 the word budget of `/todo-init --ci` went from 6800 to 6850: `reference/ci.md` describes the check script, the action versions and the pre-push hook in words for the Claude plugin directory, which measures 6833 words under a UTF-8 locale.
-
 | Command | Files (under `plugin/skills/`) | Byte budget | Word budget |
 |---|---|---|---|
 | `/todo` | `todo/SKILL.md` | 23100 | 3750 |
 | `/todo-init` | `todo/SKILL.md` `todo-init/SKILL.md` | 30900 | 5000 |
-| `/todo-init --ci` | `todo/SKILL.md` `todo-init/SKILL.md` `todo/reference/ci.md` `todo/reference/verification.md` | 42400 | 6850 |
+| `/todo-init --ci` | `todo/SKILL.md` `todo-init/SKILL.md` `todo/reference/ci.md` `todo/reference/verification.md` | 42400 | 6800 |
 | `/todo-plan` | `todo/SKILL.md` `todo-plan/SKILL.md` `todo-add/SKILL.md` `todo/reference/done-when.md` | 37700 | 6200 |
 | `/todo-add` | `todo/SKILL.md` `todo-add/SKILL.md` `todo/reference/done-when.md` | 31900 | 5200 |
 | `/todo-continue` | `todo/SKILL.md` `todo-continue/SKILL.md` `todo/reference/git-flow.md` `todo/reference/verification.md` | 47600 | 7700 |

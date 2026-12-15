@@ -1,0 +1,14 @@
+{
+  "bundle": "plugin",
+  "out": "directory/claude/td-cl",
+  "rewords": "directory/claude/rewords.json",
+  "icon": "branding/icon.png",
+  "exclude": [".codex-plugin", "plugin.json", "assets"],
+  "manifest": {
+    "homepage": "https://github.com/bassemZohdy/todo-skills",
+    "repository": "https://github.com/bassemZohdy/todo-skills",
+    "documentationUrl": "https://github.com/bassemZohdy/todo-skills#readme",
+    "supportUrl": "https://github.com/bassemZohdy/todo-skills/issues",
+    "privacyPolicyUrl": "https://github.com/bassemZohdy/todo-skills/blob/main/PRIVACY.md"
+  }
+}

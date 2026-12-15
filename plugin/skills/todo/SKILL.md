@@ -13,10 +13,10 @@ The repository is a closed-loop state machine built from files that already exis
 | Active queue | `TODO.md` | One task tree. A tracker of work items, not a place for design | Edited only by the todo-* skills |
 | Validation | Source code + test suites | Ground truth for "done" | Changed only for the task at hand |
 | Archive | `CHANGELOG.md` | Permanent, append-only (Keep a Changelog + Conventional Commits) | Only `## [Unreleased]` (on release: renamed to the version, a new empty one above it, and the link lines at the end) is touched, by a root drain and the confirmed `/todo-release`; `todo-init` creates the file or adds a missing `[Unreleased]` |
-| Checks (optional) | `.todo/check.sh`, `.todo/todo-lint.sh`, CI job | Lint + tests, run by CI, a local pre-push check and `/todo-continue` | `check.sh` written by `/todo-init --ci` on a yes; `todo-lint.sh` copied in by the user; committed by the user |
+| Checks (optional) | `.todo/check.sh`, `.todo/todo-lint.sh`, CI job | Lint + tests, run by CI, a pre-push hook and `/todo-continue` | `check.sh` written by `/todo-init --ci` on a yes; `todo-lint.sh` copied in by the user; committed by the user |
 | Version store | git | Branch or worktree per task. Nothing reaches the base branch unverified | See "Git mode" |
 
-Prefer native file tools (Read/Edit/Write) for file edits; however you edit, change only the intended lines and keep the file's line endings and final newline. Commands in the skills are POSIX: on Windows run them, `Done when` included, through Git Bash. Use the shell only for `git`, test and `Done when` commands, the optional scripts, and the file commands a skill names (copy, move, compare, make a folder, mark executable, `date`, `grep`, remove a skill's own temporary file).
+Prefer native file tools (Read/Edit/Write) for file edits; however you edit, change only the intended lines and keep the file's line endings and final newline. Commands in the skills are POSIX: on Windows run them, `Done when` included, through Git Bash (`bash -c`). Use the shell only for `git`, test and `Done when` commands, the optional scripts, and the file commands a skill names (`cp`, `chmod`, `mkdir -p`, `date`, `grep`, `cmp`, `mv`, and `rm` of a skill's own temporary file).
 
 **Backlog files** are `TODO.md`, `CHANGELOG.md`, `docs/plans/PROJECT.md`, `docs/plans/<ROOT-ID>-*.md` named by a `Ref:`, and the README `Tests:`, `Base:` and `Smoke:` lines written by a todo-* skill. README.md is staged by a backlog commit only while `git diff README.md` adds exactly those lines, optionally after a blank line; README edits a node makes under "Documentation drift" are that node's files and are committed with it; any other README change is the user's: it counts for the clean-tree check and is never staged by a backlog commit. Backlog edits stay uncommitted until the next commit a skill makes on a `todo/` branch (the tree claim, usually), which stages them by explicit path. New roots, and any change to a node of an unclaimed tree, are made only on the base branch; on a `todo/` branch the skills refuse them and name the base. The clean-tree check (`reference/git-flow.md`) ignores them.
 
@@ -64,13 +64,13 @@ A task is **2 to 4 lines**: what to do, how it is validated, optional links and 
 
 ```markdown
 - [ ] **FEAT-002** · P1 · mid · XL · Add token refresh to the auth service
-  - Done when: old token rejected after refresh; `pytest tests/auth`; regression: `pytest`
+  - Done when: old token rejected after refresh; `npm test tests/auth`; regression: `npm test`
   - Links: Ref: docs/auth.md#refresh · Depends: TASK-001 · From: FIX-001
   - State: branch todo/FEAT-002-add-token-refresh-auth from main; next: build children
   - [ ] **FEAT-002.1** · mid · Refresh endpoint
-    - Done when: endpoint covered by an integration test; `pytest tests/auth/test_refresh.py`
+    - Done when: endpoint covered by an integration test; `npm test tests/auth/refresh.test.ts`
     - [/] **FEAT-002.1.1** · high · Token store interface
-      - Done when: store round-trips a token; `pytest tests/auth/test_store.py`
+      - Done when: store round-trips a token; `npm test tests/auth/store.test.ts`
       - State: attempts 1/3; baseline 42 passing; branch todo/FEAT-002.1.1-token-store-interface from todo/FEAT-002.1-refresh-endpoint; next: build
 ```
 
@@ -155,7 +155,7 @@ Order for every node: **ready check → branch (in an unclaimed tree: tree claim
 Inserted as the first `- ` item of the matching `###` list under `## [Unreleased]`, newest first; the entries of one list have no blank line between them. Create the heading if missing, in Keep a Changelog order (Added, Changed, Deprecated, Removed, Fixed, Security), with one blank line before it and one between it and its first entry:
 
 ```markdown
-- **FEAT-002** (feat): Add token refresh to the auth service. Ref: docs/auth.md#refresh. Validated: `pytest tests/auth`. Includes: FEAT-002.1, FEAT-002.1.1.
+- **FEAT-002** (feat): Add token refresh to the auth service. Ref: docs/auth.md#refresh. Validated: `npm test tests/auth`. Includes: FEAT-002.1, FEAT-002.1.1.
 ```
 
 One entry per root. Parts in this order, each only when it applies: `Ref:` (the root's), `Validated:` (the root's `Done when` commands, each in backticks, without a `regression:` command), `From: FIX-001.` (the root's `From:`), `Docs: updated docs/x.md.` (README/`docs/` files the tree changed: `git diff --name-only <base>...<root branch>` without backlog files, or the `docs:` items in no-git mode), and last `Includes:` with every descendant ID (a leaf root has none).
@@ -180,16 +180,16 @@ Read only where a skill or another reference names them, from `reference/` (`../
 | I7 | Every ID in `Depends:` or `From:` exists in TODO.md or CHANGELOG.md |
 | I8 | Tree integrity: child ID = parent ID + `.n`, depth at most 3, even indent, no `[x]` root, no `[x]` node with open children, and any size given matches the tree |
 | I9 | No dependency cycles, counting "parent waits for its children" |
-| I10 | No forbidden command in `Done when`: raised privileges, recursive or forced deletion, a push, hard reset or work-tree clean, recursive permission changes, disk formatting or raw copying, the shell's evaluate and replace builtins, a network script piped into a shell, one-liner code flags, a `find` that deletes, publish, upload and deploy commands, reads of credential files (SSH keys, cloud and tool credentials), and output redirected to a path outside the repository (exact list: the lint) |
+| I10 | No forbidden command in `Done when`: `sudo`, `rm -r`/`-f`, `git push`, `git reset --hard`, `git clean`, `chmod -R`, `mkfs`, `dd if=`, the shell builtins `eval` and `exec`, a script from the network piped into a shell, one-liner code flags (`sh`/`bash`/`zsh`/`python` -c, `node`/`ruby`/`perl` -e, `php` -r), `find -exec rm` and `-delete`, publish, upload and deploy commands (`npm publish`, `twine upload`, `docker push`, `mvn deploy` and the like), reads of credential files (SSH keys, cloud and tool credentials), and output redirected to a path outside the repository |
 
-**The invariant check** ("lint" in the skills) means: if `.todo/todo-lint.sh` exists in the project, run `bash .todo/todo-lint.sh` from the repository root (read it first under "Command safety" in `reference/verification.md`); otherwise check I1-I10 by reading. The plugin ships Markdown only: the lint and the other optional scripts (`todo-verify.sh`, `todo-rtm.sh`, `todo-replay.sh`, the stop-time check, `todo-report.sh`, `todo-flow.sh`, `todo-limit.sh`; all read-only except `todo-replay.sh --run` and `todo-limit.sh`, which run commands, and `todo-flow.sh`, which makes a node's commits) live in `tools/` of the todo-skills repository; a user copies the wanted ones into the project by hand (the skills fetch nothing). The lint needs bash, awk, grep, sed and tr and prints non-failing `WARN` lines for weak `Done when` commands. Its failures win over your own reading; a pass does not replace judging a command's safety (`reference/verification.md`). A lint run after an edit that fails means the edit is wrong: fix it or undo it before you stop.
+**The invariant check** ("lint" in the skills) means: if `.todo/todo-lint.sh` exists in the project, run `bash .todo/todo-lint.sh` from the repository root (read it first under "Command safety" in `reference/verification.md`); otherwise check I1-I10 by reading. The plugin ships Markdown only: the lint and the other optional scripts (`todo-verify.sh`, `todo-rtm.sh`, `todo-replay.sh`, the Stop hook, `todo-report.sh`, `todo-flow.sh`, `todo-limit.sh`; all read-only except `todo-replay.sh --run` and `todo-limit.sh`, which run commands, and `todo-flow.sh`, which makes a node's commits) live in `tools/` of the todo-skills repository; a user copies the wanted ones into the project by hand (the skills fetch nothing). The lint needs bash, awk, grep, sed and tr and prints non-failing `WARN` lines for weak `Done when` commands. Its failures win over your own reading; a pass does not replace judging a command's safety (`reference/verification.md`). A lint run after an edit that fails means the edit is wrong: fix it or undo it before you stop.
 
 On a violation, report it, change nothing, and ask, with one exception: a writing command (`todo-continue`, `todo-add`, `todo-update`, `todo-plan`) repairs **I5** when the IDs in TODO.md that are also in CHANGELOG.md are exactly the root and `Includes:` IDs of one CHANGELOG entry (an interrupted drain): delete that subtree from TODO.md and say so. `/todo`, `/todo-status` and `/todo-report` only report. Without a `TODO.md`, every command but `/todo` and `/todo-init` says so, suggests `/todo-init` and stops.
 
 ## Hard guardrails
 
 1. No ghost tasks. Every change to TODO.md traces to a user command or a completed code transition.
-2. No required tooling. Markdown plus git only; git itself is optional. The lint script and the stop-time check are optional and read-only.
+2. No required tooling. Markdown plus git only; git itself is optional. The lint script and hook are optional and read-only.
 3. No node is closed without running its `Done when` and its regression and seeing both pass.
 4. CHANGELOG.md is append-only apart from `[Unreleased]` insertions by a root drain, the confirmed `/todo-release`, and `/todo-init` adding a missing `## [Unreleased]`. Never rewrite released sections.
 5. "Git mode" above: no tag, fetch, pull or push. `[Unreleased]` becomes a version only through `/todo-release`, after the user confirms.

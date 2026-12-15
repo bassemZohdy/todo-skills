@@ -1,0 +1,21 @@
+{
+  "name": "td-cl",
+  "displayName": "TD-CL",
+  "version": "0.6.5",
+  "description": "A lean, file-native backlog for coding agents: a task tree in TODO.md, a branch per task, tests plus regression before anything merges, and an append-only CHANGELOG.md.",
+  "author": {
+    "name": "Bassem Zohdy"
+  },
+  "license": "MIT",
+  "keywords": [
+    "backlog",
+    "todo",
+    "agent-skills",
+    "changelog"
+  ],
+  "homepage": "https://github.com/bassemZohdy/todo-skills",
+  "repository": "https://github.com/bassemZohdy/todo-skills",
+  "documentationUrl": "https://github.com/bassemZohdy/todo-skills#readme",
+  "supportUrl": "https://github.com/bassemZohdy/todo-skills/issues",
+  "privacyPolicyUrl": "https://github.com/bassemZohdy/todo-skills/blob/main/PRIVACY.md"
+}

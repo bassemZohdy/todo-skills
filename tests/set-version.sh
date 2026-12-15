@@ -30,5 +30,5 @@ for f in "$root"/tools/todo-*.sh; do
   subst "s/^(todo_skills_version=\")[^\"]*(\")/\1$v\2/" "$f"
 done
 [ ! -f "$root/.todo/todo-lint.sh" ] || cp "$root/tools/todo-lint.sh" "$root/.todo/todo-lint.sh"
-python3 "$root/tests/build-claude-directory.py" >/dev/null   # the directory edition carries the same version
+[ ! -f "$root/tests/build-claude-directory.py" ] || python3 "$root/tests/build-claude-directory.py" >/dev/null   # the directory edition carries the same version
 echo "set $v in the manifests, README.md and the stamps under $root"

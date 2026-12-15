@@ -92,11 +92,13 @@ Every command loads the core skill, its own `SKILL.md`, and the reference files 
 
 The budgets are the 2026-11-08 measurement plus about 5%, rounded up; the `/todo-continue` rows were lowered on 2026-11-11 to the measurement after TASK-090 plus about 5%. On 2026-11-13 TASK-110 moved the rare branches of `/todo-continue` (a failed verification run, the `--plan` stop, breaking a node down, model routing, an existing root branch) and the rules for writing a `Done when` into reference files, and every row was set to the new measurement plus about 5%; the `/todo-continue` row is 10% under its earlier 52900 bytes and 8600 words, which `tests/run.sh` pins (about 2% above the measurement). Raise one only with a measured reason in the commit, and prefer moving a rare branch into a `reference/` file.
 
+On 2026-12-15 the word budget of `/todo-init --ci` went from 6800 to 6850: `reference/ci.md` describes the check script, the action versions and the pre-push hook in words for the Claude plugin directory, which measures 6833 words under a UTF-8 locale.
+
 | Command | Files (under `plugin/skills/`) | Byte budget | Word budget |
 |---|---|---|---|
 | `/todo` | `todo/SKILL.md` | 23100 | 3750 |
 | `/todo-init` | `todo/SKILL.md` `todo-init/SKILL.md` | 30900 | 5000 |
-| `/todo-init --ci` | `todo/SKILL.md` `todo-init/SKILL.md` `todo/reference/ci.md` `todo/reference/verification.md` | 42400 | 6800 |
+| `/todo-init --ci` | `todo/SKILL.md` `todo-init/SKILL.md` `todo/reference/ci.md` `todo/reference/verification.md` | 42400 | 6850 |
 | `/todo-plan` | `todo/SKILL.md` `todo-plan/SKILL.md` `todo-add/SKILL.md` `todo/reference/done-when.md` | 37700 | 6200 |
 | `/todo-add` | `todo/SKILL.md` `todo-add/SKILL.md` `todo/reference/done-when.md` | 31900 | 5200 |
 | `/todo-continue` | `todo/SKILL.md` `todo-continue/SKILL.md` `todo/reference/git-flow.md` `todo/reference/verification.md` | 47600 | 7700 |
